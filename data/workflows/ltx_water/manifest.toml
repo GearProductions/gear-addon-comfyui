@@ -1,0 +1,161 @@
+format = 1
+name = "Water"
+description = "Adds moving water (rivers, floods, surf, rain, splashes) that interacts with the scene, keeping subjects and camera as shot. LTX 2.5 IC-LoRA Water Simulation 0.9. Default pipeline: HDR."
+version = "1.1"
+workflow = "workflow_hdr_files.json"
+default_pipeline = "hdr_files"
+
+[frames]
+chunk = 97
+mode = "overlap"
+overlap = 8
+multiple = 32
+fit = "fit"
+max_width = 1920
+max_height = 1088
+fps = 24
+rate = { node = "exr", field = "frame_rate" }
+
+[[pipelines]]
+name = "hdr_files"
+label = "HDR (ACEScct), EXR files"
+description = "The HDR path through files: ACEScct EXR frames uploaded, linear ACEScg EXR frames downloaded once the server wrote them."
+workflow = "workflow_hdr_files.json"
+
+[pipelines.server]
+comfyui = "0.42.5"
+packs = ["ComfyUI-LTXVideo 220e1d4 (https://github.com/Lightricks/ComfyUI-LTXVideo)"]
+nodes = ["CFGGuider", "CLIPLoader", "CLIPTextEncode", "EmptyLTXVLatentVideo", "KSamplerSelect", "LTXAddVideoICLoRAGuide", "LTXICLoRALoaderModelOnly", "LTXVConditioning", "LTXVCropGuides", "LTXVHDRDecodePostprocess", "LTXVLoadEXRSequence", "LTXVVAEForceFloat32", "ManualSigmas", "PrimitiveStringMultiline", "RandomNoise", "SamplerCustomAdvanced", "UNETLoader", "VAEDecodeTiled", "VAELoader"]
+models = ["diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors", "loras/ltx-2.5-22b-ic-lora-water-simulation-0.9.safetensors", "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors", "vae/ltx-2.5-video-vae-bf16.safetensors"]
+
+[pipelines.server.sources]
+"diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"
+"loras/ltx-2.5-22b-ic-lora-water-simulation-0.9.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Water-Simulation/resolve/main/ltx-2.5-22b-ic-lora-water-simulation-0.9.safetensors"
+"text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors"
+"vae/ltx-2.5-video-vae-bf16.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors"
+
+[pipelines.server.alternates]
+"vae/ltx-2.5-video-vae-bf16.safetensors" = ["vae/ltx-2.5-video-vae-conv-bf16.safetensors"]
+
+[[pipelines.inputs]]
+name = "A"
+node = "exr"
+field = "path"
+kind = "exr_sequence"
+encoding = "acescg"
+
+[[pipelines.outputs]]
+node = "save"
+kind = "exr_sequence"
+encoding = "acescg"
+dir_field = "output_dir"
+
+[[pipelines.params]]
+name = "water"
+label = "Water"
+type = "text"
+default = "clear, calm water with gentle ripples and natural reflections covering the ground, flowing around whatever stands in it and wetting what it touches"
+node = "positive"
+field = "text"
+template = "Reference shows {scene}. Edited shows the same scene with water added. ADD WATER {}. Subject identity, clothing, framing, and background geometry are identical to the reference; only water-related elements differ between reference and edited."
+help = "The water you want, concretely (a shallow stream braiding around their legs with white foam crests; a wall of churning brown flood water): the wording and the strength set how much."
+
+[[pipelines.params]]
+name = "scene"
+label = "Scene"
+type = "text"
+default = "the dry scene"
+node = "scene"
+field = "value"
+help = "The shot as it is, dry, in a few words."
+
+[[pipelines.params]]
+name = "strength"
+label = "LoRA strength"
+type = "f32"
+default = 1.0
+min = 0.0
+max = 1.5
+node = "lora"
+field = "strength_model"
+help = "1.0 is the trained sweet spot; more water drama above it, faces and fine detail can warp past 1.5."
+
+[[pipelines.params]]
+name = "seed"
+label = "Seed"
+type = "seed"
+default = 42
+node = "noise"
+field = "noise_seed"
+
+[[pipelines]]
+name = "sdr_files"
+label = "SDR (sRGB), EXR files"
+description = "Upload sRGB values in half-float EXR frames and download 16-bit PNG frames."
+workflow = "workflow_sdr_files.json"
+
+[pipelines.server]
+comfyui = "0.42.5"
+packs = ["ComfyUI-LTXVideo 220e1d4 (https://github.com/Lightricks/ComfyUI-LTXVideo)"]
+nodes = ["CFGGuider", "CLIPLoader", "CLIPTextEncode", "EmptyLTXVLatentVideo", "KSamplerSelect", "LTXAddVideoICLoRAGuide", "LTXICLoRALoaderModelOnly", "LTXVConditioning", "LTXVCropGuides", "LTXVLoadEXRSequence", "ManualSigmas", "PrimitiveStringMultiline", "RandomNoise", "SamplerCustomAdvanced", "SaveImageAdvanced", "UNETLoader", "VAEDecodeTiled", "VAELoader"]
+models = ["diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors", "loras/ltx-2.5-22b-ic-lora-water-simulation-0.9.safetensors", "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors", "vae/ltx-2.5-video-vae-bf16.safetensors"]
+
+[pipelines.server.sources]
+"diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"
+"loras/ltx-2.5-22b-ic-lora-water-simulation-0.9.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Water-Simulation/resolve/main/ltx-2.5-22b-ic-lora-water-simulation-0.9.safetensors"
+"text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors"
+"vae/ltx-2.5-video-vae-bf16.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors"
+
+[pipelines.server.alternates]
+"vae/ltx-2.5-video-vae-bf16.safetensors" = ["vae/ltx-2.5-video-vae-conv-bf16.safetensors"]
+
+[[pipelines.inputs]]
+name = "A"
+node = "exr"
+field = "path"
+kind = "exr_sequence"
+encoding = "srgb"
+
+[[pipelines.outputs]]
+node = "save"
+kind = "png_sequence"
+encoding = "srgb"
+dir_field = "filename_prefix"
+
+[[pipelines.params]]
+name = "water"
+label = "Water"
+type = "text"
+default = "clear, calm water with gentle ripples and natural reflections covering the ground, flowing around whatever stands in it and wetting what it touches"
+node = "positive"
+field = "text"
+template = "Reference shows {scene}. Edited shows the same scene with water added. ADD WATER {}. Subject identity, clothing, framing, and background geometry are identical to the reference; only water-related elements differ between reference and edited."
+help = "The water you want, concretely (a shallow stream braiding around their legs with white foam crests; a wall of churning brown flood water): the wording and the strength set how much."
+
+[[pipelines.params]]
+name = "scene"
+label = "Scene"
+type = "text"
+default = "the dry scene"
+node = "scene"
+field = "value"
+help = "The shot as it is, dry, in a few words."
+
+[[pipelines.params]]
+name = "strength"
+label = "LoRA strength"
+type = "f32"
+default = 1.0
+min = 0.0
+max = 1.5
+node = "lora"
+field = "strength_model"
+help = "1.0 is the trained sweet spot; more water drama above it, faces and fine detail can warp past 1.5."
+
+[[pipelines.params]]
+name = "seed"
+label = "Seed"
+type = "seed"
+default = 42
+node = "noise"
+field = "noise_seed"

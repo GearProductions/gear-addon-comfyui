@@ -1,0 +1,145 @@
+format = 1
+name = "Decompress"
+description = "Removes compression damage (macroblocking, ringing, chroma bleed) from heavily compressed footage. LTX 2.5 IC-LoRA Decompression 0.9. Default pipeline: HDR."
+version = "1.1"
+workflow = "workflow_hdr_files.json"
+default_pipeline = "hdr_files"
+
+[frames]
+chunk = 97
+mode = "overlap"
+overlap = 8
+multiple = 32
+fit = "fit"
+max_width = 1920
+max_height = 1088
+fps = 24
+rate = { node = "exr", field = "frame_rate" }
+
+[[pipelines]]
+name = "hdr_files"
+label = "HDR (ACEScct), EXR files"
+description = "The HDR path through files: ACEScct EXR frames uploaded, linear ACEScg EXR frames downloaded once the server wrote them."
+workflow = "workflow_hdr_files.json"
+
+[pipelines.server]
+comfyui = "0.42.5"
+packs = ["ComfyUI-LTXVideo 220e1d4 (https://github.com/Lightricks/ComfyUI-LTXVideo)"]
+nodes = ["CFGGuider", "CLIPLoader", "CLIPTextEncode", "EmptyLTXVLatentVideo", "KSamplerSelect", "LTXAddVideoICLoRAGuide", "LTXICLoRALoaderModelOnly", "LTXVConditioning", "LTXVCropGuides", "LTXVHDRDecodePostprocess", "LTXVLoadEXRSequence", "LTXVVAEForceFloat32", "ManualSigmas", "RandomNoise", "SamplerCustomAdvanced", "UNETLoader", "VAEDecodeTiled", "VAELoader"]
+models = ["diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors", "loras/ltx-2.5-22b-ic-lora-decompression-0.9.safetensors", "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors", "vae/ltx-2.5-video-vae-bf16.safetensors"]
+
+[pipelines.server.sources]
+"diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"
+"loras/ltx-2.5-22b-ic-lora-decompression-0.9.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Decompression/resolve/main/ltx-2.5-22b-ic-lora-decompression-0.9.safetensors"
+"text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors"
+"vae/ltx-2.5-video-vae-bf16.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors"
+
+[pipelines.server.alternates]
+"vae/ltx-2.5-video-vae-bf16.safetensors" = ["vae/ltx-2.5-video-vae-conv-bf16.safetensors"]
+
+[[pipelines.inputs]]
+name = "A"
+node = "exr"
+field = "path"
+kind = "exr_sequence"
+encoding = "acescg"
+
+[[pipelines.outputs]]
+node = "save"
+kind = "exr_sequence"
+encoding = "acescg"
+dir_field = "output_dir"
+
+[[pipelines.params]]
+name = "scene"
+label = "Scene"
+type = "text"
+default = "the scene"
+node = "positive"
+field = "text"
+template = "Reference shows {}, heavily compressed with visible macroblocking, chroma bleed, and ringing artifacts. Edited shows the same scene restored to high quality with sharp detail, clean edges, and no compression artifacts. ENHANCE QUALITY {}. Subject identity, framing, and background geometry are identical to the reference; only compression artifacts and image quality differ between reference and edited."
+help = "What the shot shows, in a few words: the prompt the model was trained on is built around it."
+
+[[pipelines.params]]
+name = "strength"
+label = "LoRA strength"
+type = "f32"
+default = 1.0
+min = 0.0
+max = 1.5
+node = "lora"
+field = "strength_model"
+hidden = true
+help = "1.0 is the trained value; lower it a little when the result over-sharpens or shows haloes."
+
+[[pipelines.params]]
+name = "seed"
+label = "Seed"
+type = "seed"
+default = 42
+node = "noise"
+field = "noise_seed"
+
+[[pipelines]]
+name = "sdr_files"
+label = "SDR (sRGB), EXR files"
+description = "Upload sRGB values in half-float EXR frames and download 16-bit PNG frames."
+workflow = "workflow_sdr_files.json"
+
+[pipelines.server]
+comfyui = "0.42.5"
+packs = ["ComfyUI-LTXVideo 220e1d4 (https://github.com/Lightricks/ComfyUI-LTXVideo)"]
+nodes = ["CFGGuider", "CLIPLoader", "CLIPTextEncode", "EmptyLTXVLatentVideo", "KSamplerSelect", "LTXAddVideoICLoRAGuide", "LTXICLoRALoaderModelOnly", "LTXVConditioning", "LTXVCropGuides", "LTXVLoadEXRSequence", "ManualSigmas", "RandomNoise", "SamplerCustomAdvanced", "SaveImageAdvanced", "UNETLoader", "VAEDecodeTiled", "VAELoader"]
+models = ["diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors", "loras/ltx-2.5-22b-ic-lora-decompression-0.9.safetensors", "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors", "vae/ltx-2.5-video-vae-bf16.safetensors"]
+
+[pipelines.server.sources]
+"diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"
+"loras/ltx-2.5-22b-ic-lora-decompression-0.9.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Decompression/resolve/main/ltx-2.5-22b-ic-lora-decompression-0.9.safetensors"
+"text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors"
+"vae/ltx-2.5-video-vae-bf16.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors"
+
+[pipelines.server.alternates]
+"vae/ltx-2.5-video-vae-bf16.safetensors" = ["vae/ltx-2.5-video-vae-conv-bf16.safetensors"]
+
+[[pipelines.inputs]]
+name = "A"
+node = "exr"
+field = "path"
+kind = "exr_sequence"
+encoding = "srgb"
+
+[[pipelines.outputs]]
+node = "save"
+kind = "png_sequence"
+encoding = "srgb"
+dir_field = "filename_prefix"
+
+[[pipelines.params]]
+name = "scene"
+label = "Scene"
+type = "text"
+default = "the scene"
+node = "positive"
+field = "text"
+template = "Reference shows {}, heavily compressed with visible macroblocking, chroma bleed, and ringing artifacts. Edited shows the same scene restored to high quality with sharp detail, clean edges, and no compression artifacts. ENHANCE QUALITY {}. Subject identity, framing, and background geometry are identical to the reference; only compression artifacts and image quality differ between reference and edited."
+help = "What the shot shows, in a few words: the prompt the model was trained on is built around it."
+
+[[pipelines.params]]
+name = "strength"
+label = "LoRA strength"
+type = "f32"
+default = 1.0
+min = 0.0
+max = 1.5
+node = "lora"
+field = "strength_model"
+hidden = true
+help = "1.0 is the trained value; lower it a little when the result over-sharpens or shows haloes."
+
+[[pipelines.params]]
+name = "seed"
+label = "Seed"
+type = "seed"
+default = 42
+node = "noise"
+field = "noise_seed"

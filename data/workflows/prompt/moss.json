@@ -1,0 +1,8 @@
+{
+  "clip": {"class_type":"CLIPLoader","inputs":{"clip_name":"qwen3.5_9b_int8_convrot.safetensors","device":"default","type":"moss_image"}},
+  "gen": {"class_type":"TextGenerate","inputs":{"clip":["clip",0],"image":["img1mp",0],"max_length":1024,"mtp":"off","prompt":"","sampling_mode":"off","system_prompt":["system",0],"thinking":false,"use_default_template":true}},
+  "img": {"class_type":"LoadImage","inputs":{"image":""}},
+  "img1mp": {"class_type":"ImageScaleToTotalPixels","inputs":{"image":["img",0],"megapixels":1.0,"resolution_steps":32,"upscale_method":"lanczos"}},
+  "show": {"class_type":"PreviewAny","inputs":{"source":["gen",0]}},
+  "system": {"class_type":"PrimitiveStringMultiline","inputs":{"value":""}}
+}

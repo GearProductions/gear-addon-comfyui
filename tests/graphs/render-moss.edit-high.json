@@ -1,0 +1,16 @@
+{
+  "clip": {"class_type":"CLIPLoader","inputs":{"clip_name":"qwen3.5_9b_int8_convrot.safetensors","device":"default","type":"moss_image"}},
+  "dec": {"class_type":"VAEDecode","inputs":{"samples":["ks",0],"vae":["vae",0]}},
+  "img0": {"class_type":"LoadImage","inputs":{"image":"a.png [temp]"}},
+  "ks": {"class_type":"KSampler","inputs":{"cfg":6.0,"denoise":1.0,"latent_image":["latent",0],"model":["slg",0],"negative":["neg",0],"positive":["pos",0],"sampler_name":"euler","scheduler":"normal","seed":987654321,"steps":60}},
+  "latent": {"class_type":"EmptyFlux2LatentImage","inputs":{"batch_size":1,"height":["size",1],"width":["size",0]}},
+  "lora": {"class_type":"LoraLoaderModelOnly","inputs":{"lora_name":"moss_image_edit_lora_rank_64_bf16.safetensors","model":["lora0",0],"strength_model":1.0}},
+  "lora0": {"class_type":"LoraLoaderModelOnly","inputs":{"lora_name":"moss_image/soft.safetensors","model":["unet",0],"strength_model":0.735}},
+  "neg": {"class_type":"TextEncodeMOSSImageEdit","inputs":{"clip":["clip",0],"edit_format":"Moss-Image-Edit","image_strength":1.0,"images.image_0":["img0",0],"prompt":"nsfw, worst quality, bad anatomy, watermark, jpeg artifact","vae":["vae",0]}},
+  "out": {"class_type":"PreviewImage","inputs":{"images":["dec",0]}},
+  "pos": {"class_type":"TextEncodeMOSSImageEdit","inputs":{"clip":["clip",0],"edit_format":"Moss-Image-Edit","image_strength":1.0,"images.image_0":["img0",0],"prompt":"A blue sphere in soft daylight.","vae":["vae",0]}},
+  "size": {"class_type":"GetImageSize","inputs":{"image":["img0",0]}},
+  "slg": {"class_type":"SkipLayerGuidanceDiTSimple","inputs":{"double_layers":"","end_percent":1.0,"model":["lora",0],"single_layers":"22","start_percent":0.0}},
+  "unet": {"class_type":"UNETLoader","inputs":{"unet_name":"moss_image_sft_int8_convrot.safetensors","weight_dtype":"default"}},
+  "vae": {"class_type":"VAELoader","inputs":{"vae_name":"flux2-vae.safetensors"}}
+}

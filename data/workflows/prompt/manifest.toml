@@ -1,0 +1,56 @@
+format = 1
+name = "Prompt writer"
+description = "Write a caption or a setting description from a picture and instructions."
+version = "1"
+workflow = "klein.json"
+
+[[inputs]]
+name = "image"
+node = "img"
+field = "image"
+kind = "image"
+encoding = "srgb"
+
+[[inputs]]
+name = "system"
+node = "system"
+field = "value"
+kind = "text"
+
+[[inputs]]
+name = "request"
+node = "gen"
+field = "prompt"
+kind = "text"
+
+[[outputs]]
+node = "show"
+kind = "text"
+
+[[pipelines]]
+name = "klein"
+label = "Klein caption"
+workflow = "klein.json"
+
+[pipelines.server]
+nodes = ["CLIPLoader", "ImageScaleToTotalPixels", "LoadImage", "PreviewAny", "PrimitiveStringMultiline", "TextGenerate"]
+models = [
+    "text_encoders/qwen3.5_9b_flux3_prompt_upsampler_int8_convrot.safetensors",
+]
+
+[pipelines.server.releases]
+"text_encoders/qwen3.5_9b_flux3_prompt_upsampler_int8_convrot.safetensors" = "unknown"
+
+[[pipelines]]
+name = "moss"
+label = "MOSS description"
+workflow = "moss.json"
+
+[pipelines.server]
+nodes = ["CLIPLoader", "ImageScaleToTotalPixels", "LoadImage", "PreviewAny", "PrimitiveStringMultiline", "TextGenerate"]
+models = [
+    "text_encoders/qwen3.5_9b_int8_convrot.safetensors",
+]
+
+[pipelines.server.releases]
+"text_encoders/qwen3.5_9b_int8_convrot.safetensors" = "unknown"

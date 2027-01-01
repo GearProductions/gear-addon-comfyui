@@ -1,0 +1,87 @@
+format = 1
+name = "Qwen Image Edit 2511"
+description = "Edit a picture with Anything2Real. Draft adds the four-step Lightning LoRA."
+version = "1"
+workflow = "draft.json"
+
+[[inputs]]
+name = "image"
+node = "img0"
+field = "image"
+kind = "image"
+encoding = "srgb"
+
+[[inputs]]
+name = "prompt"
+node = "pos_t"
+field = "prompt"
+kind = "text"
+
+[[outputs]]
+node = "out"
+kind = "image"
+encoding = "srgb"
+
+[[params]]
+name = "seed"
+label = "Seed"
+type = "int"
+default = 0
+min = 0
+max = 999999999
+node = "ks"
+field = "seed"
+
+[[params]]
+name = "anything2real"
+label = "Anything2Real strength"
+type = "f32"
+default = 0.85
+min = 0.0
+max = 1.0
+node = "a2r"
+field = "strength_model"
+
+[[pipelines]]
+name = "draft"
+label = "Draft"
+workflow = "draft.json"
+
+[pipelines.server]
+nodes = ["CFGNorm", "CLIPLoader", "EmptySD3LatentImage", "FluxKontextMultiReferenceLatentMethod", "GetImageSize", "KSampler", "LoadImage", "LoraLoaderModelOnly", "ModelSamplingAuraFlow", "PreviewImage", "ReferenceLatent", "TextEncodeQwenImageEditPlus", "UNETLoader", "VAEDecode", "VAEEncode", "VAELoader"]
+models = [
+    "diffusion_models/qwen_image_edit_2511_bf16.safetensors",
+    "text_encoders/qwen_2.5_vl_7b.safetensors",
+    "vae/qwen_image_vae.safetensors",
+    "loras/qwen/Anything2Real_2601_A_2511.safetensors",
+    "loras/qwen/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+]
+lora_folders = ["qwen_image_edit"]
+
+[pipelines.server.releases]
+"diffusion_models/qwen_image_edit_2511_bf16.safetensors" = "unknown"
+"text_encoders/qwen_2.5_vl_7b.safetensors" = "unknown"
+"vae/qwen_image_vae.safetensors" = "unknown"
+"loras/qwen/Anything2Real_2601_A_2511.safetensors" = "unknown"
+"loras/qwen/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors" = "unknown"
+
+[[pipelines]]
+name = "full"
+label = "Full"
+workflow = "full.json"
+
+[pipelines.server]
+nodes = ["CFGNorm", "CLIPLoader", "EmptySD3LatentImage", "FluxKontextMultiReferenceLatentMethod", "GetImageSize", "KSampler", "LoadImage", "LoraLoaderModelOnly", "ModelSamplingAuraFlow", "PreviewImage", "ReferenceLatent", "TextEncodeQwenImageEditPlus", "UNETLoader", "VAEDecode", "VAEEncode", "VAELoader"]
+models = [
+    "diffusion_models/qwen_image_edit_2511_bf16.safetensors",
+    "text_encoders/qwen_2.5_vl_7b.safetensors",
+    "vae/qwen_image_vae.safetensors",
+    "loras/qwen/Anything2Real_2601_A_2511.safetensors",
+]
+lora_folders = ["qwen_image_edit"]
+
+[pipelines.server.releases]
+"diffusion_models/qwen_image_edit_2511_bf16.safetensors" = "unknown"
+"text_encoders/qwen_2.5_vl_7b.safetensors" = "unknown"
+"vae/qwen_image_vae.safetensors" = "unknown"
+"loras/qwen/Anything2Real_2601_A_2511.safetensors" = "unknown"

@@ -1,0 +1,15 @@
+{
+  "clip": {"class_type":"CLIPLoader","inputs":{"clip_name":"qwen_3_4b.safetensors","device":"default","type":"lumina2"}},
+  "dec": {"class_type":"VAEDecode","inputs":{"samples":["ks",0],"vae":["vae",0]}},
+  "img0": {"class_type":"LoadImage","inputs":{"image":"a.png [temp]"}},
+  "ks": {"class_type":"KSampler","inputs":{"cfg":4.0,"denoise":0.9990000128746033,"latent_image":["latent",0],"model":["shift",0],"negative":["neg",0],"positive":["pos",0],"sampler_name":"res_multistep","scheduler":"simple","seed":987654321,"steps":30}},
+  "latent": {"class_type":"VAEEncode","inputs":{"pixels":["img0",0],"vae":["vae",0]}},
+  "lora0": {"class_type":"LoraLoaderModelOnly","inputs":{"lora_name":"z_image/soft.safetensors","model":["unet",0],"strength_model":0.735}},
+  "lora1": {"class_type":"LoraLoaderModelOnly","inputs":{"lora_name":"z_image/grain.safetensors","model":["lora0",0],"strength_model":-1.25}},
+  "neg": {"class_type":"CLIPTextEncode","inputs":{"clip":["clip",0],"text":"blurry, low quality, cartoon, illustration, painting, 3d render, text, watermark"}},
+  "out": {"class_type":"PreviewImage","inputs":{"images":["dec",0]}},
+  "pos": {"class_type":"CLIPTextEncode","inputs":{"clip":["clip",0],"text":"A blue sphere in soft daylight."}},
+  "shift": {"class_type":"ModelSamplingAuraFlow","inputs":{"model":["lora1",0],"shift":3.0}},
+  "unet": {"class_type":"UNETLoader","inputs":{"unet_name":"z_image_bf16.safetensors","weight_dtype":"default"}},
+  "vae": {"class_type":"VAELoader","inputs":{"vae_name":"ae.safetensors"}}
+}

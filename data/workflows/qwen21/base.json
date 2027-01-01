@@ -1,0 +1,13 @@
+{
+  "cache": {"class_type":"QwenImage21Cache","inputs":{"device":"auto","dtype":"default","model":["unet",0]}},
+  "clip": {"class_type":"CLIPLoader","inputs":{"clip_name":"qwen3vl_8b_int8_convrot.safetensors","device":"default","type":"qwen_image"}},
+  "dec": {"class_type":"VAEDecode","inputs":{"samples":["ks",0],"vae":["vae",0]}},
+  "enc": {"class_type":"TextEncodeQwenImage21","inputs":{"clip":["clip",0],"images.image_1":["img0",0],"images.image_2":["img1",0],"images.image_3":["img2",0],"negative_prompt":"","prompt":"","resolution":0,"vae":["vae",0]}},
+  "img0": {"class_type":"LoadImage","inputs":{"image":""}},
+  "img1": {"class_type":"LoadImage","inputs":{"image":""}},
+  "img2": {"class_type":"LoadImage","inputs":{"image":""}},
+  "ks": {"class_type":"KSampler","inputs":{"cfg":1.0,"denoise":1.0,"latent_image":["enc",2],"model":["cache",0],"negative":["enc",1],"positive":["enc",0],"sampler_name":"euler","scheduler":"simple","seed":0,"steps":25}},
+  "out": {"class_type":"PreviewImage","inputs":{"images":["dec",0]}},
+  "unet": {"class_type":"UNETLoader","inputs":{"unet_name":"qwen_image_2.1_bf16.safetensors","weight_dtype":"default"}},
+  "vae": {"class_type":"VAELoader","inputs":{"vae_name":"qwen_image_2.1_vae_bf16.safetensors"}}
+}

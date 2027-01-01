@@ -1,0 +1,14 @@
+{
+  "clip": {"class_type":"CLIPLoader","inputs":{"clip_name":"qwen3vl_4b_bf16.safetensors","device":"default","type":"flux3"}},
+  "dec": {"class_type":"VAEDecode","inputs":{"samples":["ks",0],"vae":["vae",0]}},
+  "img0": {"class_type":"LoadImage","inputs":{"image":"a.png [temp]"}},
+  "ks": {"class_type":"KSampler","inputs":{"cfg":3.5,"denoise":1.0,"latent_image":["ref",2],"model":["lora1",0],"negative":["ref",1],"positive":["ref",0],"sampler_name":"euler","scheduler":"simple","seed":987654321,"steps":28}},
+  "lora0": {"class_type":"LoraLoaderModelOnly","inputs":{"lora_name":"flux3_klein/soft.safetensors","model":["unet",0],"strength_model":0.735}},
+  "lora1": {"class_type":"LoraLoaderModelOnly","inputs":{"lora_name":"flux3_klein\\cool.safetensors","model":["lora0",0],"strength_model":-1.25}},
+  "neg": {"class_type":"CLIPTextEncode","inputs":{"clip":["clip",0],"text":"blurry, soft, low quality, distorted, deformed car, cartoon, illustration, painting, oversaturated, plastic, text, watermark"}},
+  "out": {"class_type":"PreviewImage","inputs":{"images":["dec",0]}},
+  "pos": {"class_type":"CLIPTextEncode","inputs":{"clip":["clip",0],"text":"A blue sphere in soft daylight."}},
+  "ref": {"class_type":"ReferenceMultiLatent","inputs":{"images.image0":["img0",0],"negative":["neg",0],"positive":["pos",0],"resolution":"keep resolution","vae":["vae",0]}},
+  "unet": {"class_type":"UNETLoader","inputs":{"unet_name":"flux3_image_klein_bf16.safetensors","weight_dtype":"default"}},
+  "vae": {"class_type":"VAELoader","inputs":{"vae_name":"flux2-vae.safetensors"}}
+}

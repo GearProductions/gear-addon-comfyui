@@ -1,0 +1,82 @@
+format = 1
+name = "Z-Image"
+description = "Redraw a picture from a description. Freedom sets the share to redraw."
+version = "1"
+workflow = "turbo.json"
+
+[[inputs]]
+name = "image"
+node = "img0"
+field = "image"
+kind = "image"
+encoding = "srgb"
+
+[[inputs]]
+name = "prompt"
+node = "pos"
+field = "text"
+kind = "text"
+
+[[outputs]]
+node = "out"
+kind = "image"
+encoding = "srgb"
+
+[[params]]
+name = "seed"
+label = "Seed"
+type = "int"
+default = 0
+min = 0
+max = 999999999
+node = "ks"
+field = "seed"
+
+[[params]]
+name = "freedom"
+label = "Freedom"
+type = "f32"
+default = 0.6
+min = 0.0
+max = 1.0
+help = "Values below 0.05 use 0.05 denoise."
+node = "ks"
+field = "denoise"
+
+[[pipelines]]
+name = "turbo"
+label = "Turbo"
+workflow = "turbo.json"
+
+[pipelines.server]
+nodes = ["CLIPLoader", "CLIPTextEncode", "ConditioningZeroOut", "KSampler", "LoadImage", "ModelSamplingAuraFlow", "PreviewImage", "UNETLoader", "VAEDecode", "VAEEncode", "VAELoader"]
+models = [
+    "diffusion_models/z_image_turbo_bf16.safetensors",
+    "text_encoders/qwen_3_4b.safetensors",
+    "vae/ae.safetensors",
+]
+lora_folders = ["z_image"]
+
+[pipelines.server.releases]
+"diffusion_models/z_image_turbo_bf16.safetensors" = "unknown"
+"text_encoders/qwen_3_4b.safetensors" = "unknown"
+"vae/ae.safetensors" = "unknown"
+
+[[pipelines]]
+name = "full"
+label = "Full"
+workflow = "full.json"
+
+[pipelines.server]
+nodes = ["CLIPLoader", "CLIPTextEncode", "KSampler", "LoadImage", "ModelSamplingAuraFlow", "PreviewImage", "UNETLoader", "VAEDecode", "VAEEncode", "VAELoader"]
+models = [
+    "diffusion_models/z_image_bf16.safetensors",
+    "text_encoders/qwen_3_4b.safetensors",
+    "vae/ae.safetensors",
+]
+lora_folders = ["z_image"]
+
+[pipelines.server.releases]
+"diffusion_models/z_image_bf16.safetensors" = "unknown"
+"text_encoders/qwen_3_4b.safetensors" = "unknown"
+"vae/ae.safetensors" = "unknown"

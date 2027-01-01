@@ -1,0 +1,60 @@
+manifest = 1
+
+[addon]
+category = "diffusion"
+id = "gear.comfyui"
+name = "ComfyUI"
+version = "0.5.1"
+publisher = "Gear Productions"
+description = "Run workflows on a local or named ComfyUI server."
+license = "Apache-2.0"
+source = "https://github.com/GearProductions/gear-addon-comfyui"
+
+[[provides]]
+kind = "program"
+[provides.files]
+windows-x86_64 = "bin/gear-addon-comfyui.exe"
+linux-x86_64 = "bin/gear-addon-comfyui"
+macos-aarch64 = "bin/gear-addon-comfyui"
+[provides.jobs]
+name = "ComfyUI"
+description = "Edit stills, write prompts and process clips with ComfyUI"
+imports = ["json"]
+
+[[provides.panel]]
+id = "server"
+name = "ComfyUI"
+size = [600, 760]
+
+[[provides.command]]
+id = "server_status"
+summary = "Check the local ComfyUI server, its network access and graphics memory"
+
+[[provides.command]]
+id = "server_start"
+name = "Start server"
+summary = "Start the local ComfyUI server with memory reserved for other applications"
+changes = true
+[[provides.command.setting]]
+id = "reserve_gb"
+name = "Graphics memory to reserve (GB)"
+kind = "number"
+default = 0.0
+min = 0.0
+
+[[provides.command]]
+id = "server_stop"
+name = "Stop server"
+summary = "Stop an idle local server started by this add-on"
+changes = true
+[[provides.command.setting]]
+id = "force"
+name = "Also when it no longer answers"
+kind = "toggle"
+default = false
+
+[[provides.command]]
+id = "unload"
+name = "Unload models"
+summary = "Ask an idle local server to unload its models and free memory"
+changes = true

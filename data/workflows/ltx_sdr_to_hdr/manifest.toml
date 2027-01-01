@@ -1,0 +1,66 @@
+format = 1
+name = "SDR to HDR"
+description = "Expands display-referred SDR footage to scene-referred HDR (linear ACEScg EXR), with a 4K or 8K upscale on request. LTX 2.5 IC-LoRA SDR to HDR 1.0; no prompt, the conditioning is a fixed scene embedding."
+version = "1.1"
+workflow = "workflow_hdr_files.json"
+default_pipeline = "hdr_files"
+
+[frames]
+chunk = 0
+mode = "server"
+multiple = 32
+fit = "none"
+fps = 24
+rate = { node = "exr", field = "frame_rate" }
+
+[[pipelines]]
+name = "hdr_files"
+label = "SDR in, HDR out, through files"
+description = "Upload sRGB values in half-float EXR frames and download linear ACEScg EXR frames."
+workflow = "workflow_hdr_files.json"
+
+[pipelines.server]
+comfyui = "0.42.5"
+packs = ["ComfyUI-LTXVideo 220e1d4 (https://github.com/Lightricks/ComfyUI-LTXVideo)"]
+nodes = ["ComfyMathExpression", "ComfySwitchNode", "EmptyLTXVLatentVideo", "ImageColorSpace", "ImageScale", "KSamplerSelect", "LatentUpscaleModelLoader", "LTXAddVideoICLoRAGuide", "LTXICLoRALoaderModelOnly", "LTXVConditioning", "LTXVGetTilingSizes", "LTXVHDRDecodePostprocess", "LTXVLatentUpsampler", "LTXVLoadConditioning", "LTXVLoadEXRSequence", "LTXVPreprocess", "LTXVTiledFusionSampler", "ManualSigmas", "PrimitiveInt", "UNETLoader", "VAEDecodeTiled", "VAELoader"]
+models = ["diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors", "loras/ltx-2.5-22b-ic-lora-sdr-to-hdr-1.0.safetensors", "vae/ltx-2.5-video-vae-bf16.safetensors", "embeddings/ltx-2.5-22b-ic-lora-sdr-to-hdr-scene-emb.safetensors", "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors"]
+
+[pipelines.server.sources]
+"diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"
+"loras/ltx-2.5-22b-ic-lora-sdr-to-hdr-1.0.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-SDR-To-HDR/resolve/main/ltx-2.5-22b-ic-lora-sdr-to-hdr-1.0.safetensors"
+"vae/ltx-2.5-video-vae-bf16.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors"
+"embeddings/ltx-2.5-22b-ic-lora-sdr-to-hdr-scene-emb.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-SDR-To-HDR/resolve/main/ltx-2.5-22b-ic-lora-sdr-to-hdr-scene-emb.safetensors"
+"latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors"
+
+[pipelines.server.alternates]
+"vae/ltx-2.5-video-vae-bf16.safetensors" = ["vae/ltx-2.5-video-vae-conv-bf16.safetensors"]
+
+[[pipelines.inputs]]
+name = "A"
+node = "exr"
+field = "path"
+kind = "exr_sequence"
+encoding = "srgb"
+
+[[pipelines.outputs]]
+node = "save"
+kind = "exr_sequence"
+encoding = "acescg"
+dir_field = "output_dir"
+
+[[pipelines.params]]
+name = "output_size"
+label = "Output size"
+type = "choice"
+default = "FullHD"
+choices = ["FullHD", "4K", "8K"]
+node = "tiling"
+field = "output_size"
+
+[[pipelines.params]]
+name = "seed"
+label = "Seed"
+type = "seed"
+default = 42
+node = "seed"
+field = "value"

@@ -1,0 +1,13 @@
+{
+  "clip": {"class_type":"CLIPLoader","inputs":{"clip_name":"qwen_3_4b.safetensors","device":"default","type":"lumina2"}},
+  "dec": {"class_type":"VAEDecode","inputs":{"samples":["ks",0],"vae":["vae",0]}},
+  "img0": {"class_type":"LoadImage","inputs":{"image":""}},
+  "ks": {"class_type":"KSampler","inputs":{"cfg":1.0,"denoise":0.6,"latent_image":["latent",0],"model":["shift",0],"negative":["neg",0],"positive":["pos",0],"sampler_name":"res_multistep","scheduler":"simple","seed":0,"steps":9}},
+  "latent": {"class_type":"VAEEncode","inputs":{"pixels":["img0",0],"vae":["vae",0]}},
+  "neg": {"class_type":"ConditioningZeroOut","inputs":{"conditioning":["pos",0]}},
+  "out": {"class_type":"PreviewImage","inputs":{"images":["dec",0]}},
+  "pos": {"class_type":"CLIPTextEncode","inputs":{"clip":["clip",0],"text":""}},
+  "shift": {"class_type":"ModelSamplingAuraFlow","inputs":{"model":["unet",0],"shift":3.0}},
+  "unet": {"class_type":"UNETLoader","inputs":{"unet_name":"z_image_turbo_bf16.safetensors","weight_dtype":"default"}},
+  "vae": {"class_type":"VAELoader","inputs":{"vae_name":"ae.safetensors"}}
+}

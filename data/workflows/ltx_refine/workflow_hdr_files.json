@@ -1,0 +1,654 @@
+{
+ "unet": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+   "weight_dtype": "default"
+  },
+  "_meta": {
+   "title": "LTX 2.5 distilled transformer"
+  }
+ },
+ "lora": {
+  "class_type": "LTXICLoRALoaderModelOnly",
+  "inputs": {
+   "model": [
+    "unet",
+    0
+   ],
+   "lora_name": "ltx-2.5-22b-ic-lora-refine-details-1.0.safetensors",
+   "strength_model": 1.0
+  },
+  "_meta": {
+   "title": "IC-LoRA"
+  }
+ },
+ "clip": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+   "type": "ltxv"
+  },
+  "_meta": {
+   "title": "Text encoder"
+  }
+ },
+ "vae_loader": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "ltx-2.5-video-vae-bf16.safetensors"
+  },
+  "_meta": {
+   "title": "Video VAE"
+  }
+ },
+ "vae": {
+  "class_type": "LTXVVAEForceFloat32",
+  "inputs": {
+   "vae": [
+    "vae_loader",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAE float32 (HDR)"
+  }
+ },
+ "exr": {
+  "class_type": "LTXVLoadEXRSequence",
+  "inputs": {
+   "path": "",
+   "color_space": "acescg",
+   "frame_rate": 24.0,
+   "frame_start": 0,
+   "frame_cap": 0,
+   "trim_to_8k1": true
+  },
+  "_meta": {
+   "title": "Plate (EXR, linear ACEScg -> ACEScct)"
+  }
+ },
+ "positive": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "sharp photographic detail, crisp natural texture, fine surface detail, clean edges, natural film grain, high resolution footage",
+   "clip": [
+    "clip",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Prompt"
+  }
+ },
+ "negative": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "blurry, soft, plastic, smeared detail, oversharpened halos, warped faces",
+   "clip": [
+    "clip",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Negative prompt"
+  }
+ },
+ "conditioning": {
+  "class_type": "LTXVConditioning",
+  "inputs": {
+   "positive": [
+    "positive",
+    0
+   ],
+   "negative": [
+    "negative",
+    0
+   ],
+   "frame_rate": [
+    "exr",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "Conditioning at the plate's frame rate"
+  }
+ },
+ "positive2": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "The same scene, sharper and more detailed, fine textures, clean edges.",
+   "clip": [
+    "clip",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Stage 2 prompt (look and style only)"
+  }
+ },
+ "conditioning2": {
+  "class_type": "LTXVConditioning",
+  "inputs": {
+   "positive": [
+    "positive2",
+    0
+   ],
+   "negative": [
+    "negative",
+    0
+   ],
+   "frame_rate": [
+    "exr",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "Stage 2 conditioning"
+  }
+ },
+ "tiling": {
+  "class_type": "LTXVGetTilingSizes",
+  "inputs": {
+   "width": 1920,
+   "height": 1088,
+   "frame_count": 97,
+   "tile_size": "HD",
+   "initial_canvas_size": "FullHD",
+   "output_size": "FullHD",
+   "image": [
+    "exr",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Canvas, tiles, output size and temporal window"
+  }
+ },
+ "seed": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": 42
+  },
+  "_meta": {
+   "title": "Seed (both stages)"
+  }
+ },
+ "sampler": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  },
+  "_meta": {
+   "title": "Sampler"
+  }
+ },
+ "scaled1": {
+  "class_type": "ImageScale",
+  "inputs": {
+   "image": [
+    "exr",
+    0
+   ],
+   "upscale_method": "bilinear",
+   "width": [
+    "tiling",
+    0
+   ],
+   "height": [
+    "tiling",
+    1
+   ],
+   "crop": "disabled"
+  },
+  "_meta": {
+   "title": "Plate resized to the stage-1 canvas"
+  }
+ },
+ "prep1": {
+  "class_type": "LTXVPreprocess",
+  "inputs": {
+   "image": [
+    "scaled1",
+    0
+   ],
+   "img_compression": 0
+  },
+  "_meta": {
+   "title": "No compression on log frames"
+  }
+ },
+ "latent1": {
+  "class_type": "EmptyLTXVLatentVideo",
+  "inputs": {
+   "width": [
+    "tiling",
+    0
+   ],
+   "height": [
+    "tiling",
+    1
+   ],
+   "length": [
+    "exr",
+    4
+   ],
+   "batch_size": 1
+  },
+  "_meta": {
+   "title": "Empty latent at the stage-1 canvas"
+  }
+ },
+ "guide1": {
+  "class_type": "LTXAddVideoICLoRAGuide",
+  "inputs": {
+   "positive": [
+    "conditioning",
+    0
+   ],
+   "negative": [
+    "conditioning",
+    1
+   ],
+   "vae": [
+    "vae",
+    0
+   ],
+   "latent": [
+    "latent1",
+    0
+   ],
+   "image": [
+    "prep1",
+    0
+   ],
+   "frame_idx": 0,
+   "strength": 1.0,
+   "latent_downscale_factor": [
+    "lora",
+    1
+   ],
+   "crop": "disabled",
+   "use_tiled_encode": false,
+   "tile_size": 256,
+   "tile_overlap": 64,
+   "use_streaming": true,
+   "tile_frames": [
+    "tiling",
+    7
+   ]
+  },
+  "_meta": {
+   "title": "Stage 1 guide"
+  }
+ },
+ "sigmas1": {
+  "class_type": "ManualSigmas",
+  "inputs": {
+   "sigmas": "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
+  },
+  "_meta": {
+   "title": "Distilled schedule (8 steps)"
+  }
+ },
+ "fusion1": {
+  "class_type": "LTXVTiledFusionSampler",
+  "inputs": {
+   "model": [
+    "lora",
+    0
+   ],
+   "positive": [
+    "guide1",
+    0
+   ],
+   "negative": [
+    "guide1",
+    1
+   ],
+   "latents": [
+    "guide1",
+    2
+   ],
+   "sigmas": [
+    "sigmas1",
+    0
+   ],
+   "sampler": [
+    "sampler",
+    0
+   ],
+   "seed": [
+    "seed",
+    0
+   ],
+   "cfg": 1.0,
+   "tile_width": [
+    "tiling",
+    2
+   ],
+   "tile_height": [
+    "tiling",
+    3
+   ],
+   "overlap_frac": [
+    "tiling",
+    6
+   ],
+   "blend_var": 0.05,
+   "grid_cycle": 1,
+   "tile_frames": [
+    "tiling",
+    7
+   ],
+   "vae": [
+    "vae",
+    0
+   ],
+   "canvas_device": "auto"
+  },
+  "_meta": {
+   "title": "Stage 1: tiled fusion (8 steps)"
+  }
+ },
+ "upscaler": {
+  "class_type": "LatentUpscaleModelLoader",
+  "inputs": {
+   "model_name": "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors"
+  },
+  "_meta": {
+   "title": "Latent spatial upscaler x2"
+  }
+ },
+ "up2": {
+  "class_type": "LTXVLatentUpsampler",
+  "inputs": {
+   "samples": [
+    "fusion1",
+    0
+   ],
+   "upscale_model": [
+    "upscaler",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Latent x2"
+  }
+ },
+ "up4": {
+  "class_type": "LTXVLatentUpsampler",
+  "inputs": {
+   "samples": [
+    "up2",
+    0
+   ],
+   "upscale_model": [
+    "upscaler",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Latent x4 (8K)"
+  }
+ },
+ "latent2": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "tiling",
+    8
+   ],
+   "on_true": [
+    "up4",
+    0
+   ],
+   "on_false": [
+    "up2",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "x4 when 8K, else x2"
+  }
+ },
+ "scaled2": {
+  "class_type": "ImageScale",
+  "inputs": {
+   "image": [
+    "exr",
+    0
+   ],
+   "upscale_method": "bilinear",
+   "width": [
+    "tiling",
+    4
+   ],
+   "height": [
+    "tiling",
+    5
+   ],
+   "crop": "disabled"
+  },
+  "_meta": {
+   "title": "Plate resized to the output size"
+  }
+ },
+ "prep2": {
+  "class_type": "LTXVPreprocess",
+  "inputs": {
+   "image": [
+    "scaled2",
+    0
+   ],
+   "img_compression": 0
+  },
+  "_meta": {
+   "title": "No compression on log frames"
+  }
+ },
+ "guide2": {
+  "class_type": "LTXAddVideoICLoRAGuide",
+  "inputs": {
+   "positive": [
+    "conditioning2",
+    0
+   ],
+   "negative": [
+    "conditioning2",
+    1
+   ],
+   "vae": [
+    "vae",
+    0
+   ],
+   "latent": [
+    "latent2",
+    0
+   ],
+   "image": [
+    "prep2",
+    0
+   ],
+   "frame_idx": 0,
+   "strength": 1.0,
+   "latent_downscale_factor": [
+    "lora",
+    1
+   ],
+   "crop": "disabled",
+   "use_tiled_encode": false,
+   "tile_size": 256,
+   "tile_overlap": 64,
+   "use_streaming": true,
+   "tile_frames": [
+    "tiling",
+    7
+   ]
+  },
+  "_meta": {
+   "title": "Stage 2 guide"
+  }
+ },
+ "sigmas2": {
+  "class_type": "ManualSigmas",
+  "inputs": {
+   "sigmas": "0.909375, 0.725, 0.421875, 0.0"
+  },
+  "_meta": {
+   "title": "Distilled schedule (3 steps)"
+  }
+ },
+ "fusion2": {
+  "class_type": "LTXVTiledFusionSampler",
+  "inputs": {
+   "model": [
+    "lora",
+    0
+   ],
+   "positive": [
+    "guide2",
+    0
+   ],
+   "negative": [
+    "guide2",
+    1
+   ],
+   "latents": [
+    "guide2",
+    2
+   ],
+   "sigmas": [
+    "sigmas2",
+    0
+   ],
+   "sampler": [
+    "sampler",
+    0
+   ],
+   "seed": [
+    "seed",
+    0
+   ],
+   "cfg": 1.0,
+   "tile_width": [
+    "tiling",
+    2
+   ],
+   "tile_height": [
+    "tiling",
+    3
+   ],
+   "overlap_frac": [
+    "tiling",
+    6
+   ],
+   "blend_var": 0.05,
+   "grid_cycle": 1,
+   "tile_frames": [
+    "tiling",
+    7
+   ],
+   "vae": [
+    "vae",
+    0
+   ],
+   "canvas_device": "auto"
+  },
+  "_meta": {
+   "title": "Stage 2: tiled fusion (3 steps)"
+  }
+ },
+ "is_fullhd": {
+  "class_type": "ComfyMathExpression",
+  "inputs": {
+   "expression": "a == b and c == d",
+   "values.a": [
+    "tiling",
+    4
+   ],
+   "values.b": [
+    "tiling",
+    0
+   ],
+   "values.c": [
+    "tiling",
+    5
+   ],
+   "values.d": [
+    "tiling",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "Output size is the stage-1 canvas?"
+  }
+ },
+ "result": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "is_fullhd",
+    2
+   ],
+   "on_true": [
+    "fusion1",
+    0
+   ],
+   "on_false": [
+    "fusion2",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Stage 1 for FullHD, stage 2 for 4K and 8K"
+  }
+ },
+ "decode": {
+  "class_type": "VAEDecodeTiled",
+  "inputs": {
+   "samples": [
+    "result",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ],
+   "tile_size": 512,
+   "overlap": 64,
+   "temporal_size": 128,
+   "temporal_overlap": 32
+  },
+  "_meta": {
+   "title": "Decode (tiled)"
+  }
+ },
+ "save": {
+  "class_type": "LTXVHDRDecodePostprocess",
+  "inputs": {
+   "image": [
+    "decode",
+    0
+   ],
+   "transfer": "acescct",
+   "exposure": 0.0,
+   "save_exr": true,
+   "exr_color_space": "acescg",
+   "output_dir": "gear/ltx_refine",
+   "filename_prefix": "f",
+   "half_precision": true
+  },
+  "_meta": {
+   "title": "Save EXR (linear ACEScg)"
+  }
+ }
+}

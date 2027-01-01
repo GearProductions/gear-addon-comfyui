@@ -1,0 +1,103 @@
+format = 1
+name = "Qwen Image 2.1"
+description = "Edit one picture, optionally guided by clay and albedo pictures."
+version = "1"
+workflow = "turbo.json"
+
+[[inputs]]
+name = "image"
+node = "img0"
+field = "image"
+kind = "image"
+encoding = "srgb"
+
+[[inputs]]
+name = "clay"
+node = "img1"
+field = "image"
+kind = "image"
+encoding = "srgb"
+
+[[inputs]]
+name = "albedo"
+node = "img2"
+field = "image"
+kind = "image"
+encoding = "srgb"
+
+[[inputs]]
+name = "prompt"
+node = "enc"
+field = "prompt"
+kind = "text"
+
+[[outputs]]
+node = "out"
+kind = "image"
+encoding = "srgb"
+
+[[pipelines]]
+name = "turbo"
+label = "Turbo"
+workflow = "turbo.json"
+
+[[pipelines.params]]
+name = "seed"
+label = "Seed"
+type = "int"
+default = 0
+min = 0
+max = 999999999
+node = "noise"
+field = "noise_seed"
+
+[pipelines.server]
+nodes = ["CFGGuider", "CLIPLoader", "CustomSigmas", "KSamplerSelect", "LoadImage", "PreviewImage", "QwenImage21Cache", "RandomNoise", "SamplerCustomAdvanced", "TextEncodeQwenImage21", "UNETLoader", "VAEDecode", "VAELoader"]
+models = [
+    "diffusion_models/qwen_image_2.1_turbo_bf16.safetensors",
+    "vae/qwen_image_2.1_vae_bf16.safetensors",
+    "text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+]
+lora_folders = ["qwen_image", "qwen"]
+
+[pipelines.server.alternates]
+"diffusion_models/qwen_image_2.1_turbo_bf16.safetensors" = ["diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors"]
+
+[pipelines.server.releases]
+"diffusion_models/qwen_image_2.1_turbo_bf16.safetensors" = "unknown"
+"vae/qwen_image_2.1_vae_bf16.safetensors" = "unknown"
+"text_encoders/qwen3vl_8b_int8_convrot.safetensors" = "unknown"
+"diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors" = "unknown"
+
+[[pipelines]]
+name = "base"
+label = "Base"
+workflow = "base.json"
+
+[[pipelines.params]]
+name = "seed"
+label = "Seed"
+type = "int"
+default = 0
+min = 0
+max = 999999999
+node = "ks"
+field = "seed"
+
+[pipelines.server]
+nodes = ["CLIPLoader", "KSampler", "LoadImage", "PreviewImage", "QwenImage21Cache", "TextEncodeQwenImage21", "UNETLoader", "VAEDecode", "VAELoader"]
+models = [
+    "diffusion_models/qwen_image_2.1_bf16.safetensors",
+    "vae/qwen_image_2.1_vae_bf16.safetensors",
+    "text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+]
+lora_folders = ["qwen_image", "qwen"]
+
+[pipelines.server.alternates]
+"diffusion_models/qwen_image_2.1_bf16.safetensors" = ["diffusion_models/qwen_image_2.1_int8_convrot.safetensors"]
+
+[pipelines.server.releases]
+"diffusion_models/qwen_image_2.1_bf16.safetensors" = "unknown"
+"vae/qwen_image_2.1_vae_bf16.safetensors" = "unknown"
+"text_encoders/qwen3vl_8b_int8_convrot.safetensors" = "unknown"
+"diffusion_models/qwen_image_2.1_int8_convrot.safetensors" = "unknown"

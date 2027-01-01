@@ -1,0 +1,84 @@
+format = 1
+name = "MOSS Image"
+description = "Edit a picture with the MOSS edit LoRA. Freedom controls how much to redraw."
+version = "1"
+workflow = "edit.json"
+
+[[inputs]]
+name = "image"
+node = "img0"
+field = "image"
+kind = "image"
+encoding = "srgb"
+
+[[inputs]]
+name = "prompt"
+node = "pos"
+field = "prompt"
+kind = "text"
+
+[[outputs]]
+node = "out"
+kind = "image"
+encoding = "srgb"
+
+[[params]]
+name = "seed"
+label = "Seed"
+type = "int"
+default = 0
+min = 0
+max = 999999999
+node = "ks"
+field = "seed"
+
+[[params]]
+name = "freedom"
+label = "Freedom"
+type = "f32"
+default = 0.8
+min = 0.3
+max = 1.0
+node = "ks"
+field = "denoise"
+
+[[params]]
+name = "steps"
+label = "Steps"
+type = "int"
+default = 30
+min = 12
+max = 60
+node = "ks"
+field = "steps"
+
+[[params]]
+name = "guidance"
+label = "Guidance"
+type = "f32"
+default = 4.0
+min = 1.5
+max = 6.0
+node = "ks"
+field = "cfg"
+
+[[pipelines]]
+name = "edit"
+label = "Edit"
+workflow = "edit.json"
+
+[pipelines.server]
+nodes = ["CLIPLoader", "KSampler", "LoadImage", "LoraLoaderModelOnly", "PreviewImage", "SkipLayerGuidanceDiTSimple", "TextEncodeMOSSImageEdit", "UNETLoader", "VAEDecode", "VAEEncode", "VAELoader"]
+models = [
+    "diffusion_models/moss_image_sft_int8_convrot.safetensors",
+    "vae/flux2-vae.safetensors",
+    "text_encoders/qwen3.5_9b_int8_convrot.safetensors",
+    "loras/moss_image_edit_lora_rank_64_bf16.safetensors",
+]
+lora_folders = ["moss_image", "moss"]
+
+[pipelines.server.releases]
+"diffusion_models/moss_image_sft_int8_convrot.safetensors" = "unknown"
+"vae/flux2-vae.safetensors" = "unknown"
+"text_encoders/qwen3.5_9b_int8_convrot.safetensors" = "unknown"
+"loras/moss_image_edit_lora_rank_64_bf16.safetensors" = "unknown"

@@ -1,0 +1,142 @@
+format = 1
+name = "Restore"
+description = "Restores archive footage (low resolution, heavy compression, tape or sepia casts, flicker, dirt, scratches) as a clean colour FullHD capture, in 960x544 tiles. LTX 2.5 IC-LoRA Restore 1.0. Default pipeline: SDR (on log frames this LoRA blows the lamps out)."
+version = "1.1"
+workflow = "workflow_sdr_files.json"
+default_pipeline = "sdr_files"
+
+[frames]
+chunk = 0
+mode = "server"
+multiple = 32
+fit = "fit"
+max_width = 1920
+max_height = 1088
+fps = 24
+rate = { node = "exr", field = "frame_rate" }
+
+[[pipelines]]
+name = "hdr_files"
+label = "HDR (ACEScct), EXR files"
+description = "The HDR path through files: ACEScct EXR frames uploaded, linear ACEScg EXR frames downloaded once the server wrote them."
+workflow = "workflow_hdr_files.json"
+
+[pipelines.server]
+comfyui = "0.42.5"
+packs = ["ComfyUI-LTXVideo 220e1d4 (https://github.com/Lightricks/ComfyUI-LTXVideo)"]
+nodes = ["CLIPLoader", "CLIPTextEncode", "EmptyLTXVLatentVideo", "ImageScale", "KSamplerSelect", "LTXAddVideoICLoRAGuide", "LTXICLoRALoaderModelOnly", "LTXVConditioning", "LTXVGetTilingSizes", "LTXVHDRDecodePostprocess", "LTXVLoadEXRSequence", "LTXVPreprocess", "LTXVTiledFusionSampler", "LTXVVAEForceFloat32", "ManualSigmas", "UNETLoader", "VAEDecodeTiled", "VAELoader"]
+models = ["diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors", "loras/ltx-2.5-22b-ic-lora-restore-1.0.safetensors", "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors", "vae/ltx-2.5-video-vae-bf16.safetensors"]
+
+[pipelines.server.sources]
+"diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"
+"loras/ltx-2.5-22b-ic-lora-restore-1.0.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Restore/resolve/main/ltx-2.5-22b-ic-lora-restore-1.0.safetensors"
+"text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors"
+"vae/ltx-2.5-video-vae-bf16.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors"
+
+[pipelines.server.alternates]
+"vae/ltx-2.5-video-vae-bf16.safetensors" = ["vae/ltx-2.5-video-vae-conv-bf16.safetensors"]
+
+[[pipelines.inputs]]
+name = "A"
+node = "exr"
+field = "path"
+kind = "exr_sequence"
+encoding = "acescg"
+
+[[pipelines.outputs]]
+node = "save"
+kind = "exr_sequence"
+encoding = "acescg"
+dir_field = "output_dir"
+
+[[pipelines.params]]
+name = "prompt"
+label = "Scene"
+type = "text"
+default = "natural colour, sharp photographic detail, crisp faces and clothing texture, natural grain, stable exposure, high resolution footage"
+node = "positive"
+field = "text"
+help = "The period, the place, the light, the materials, what people wear: colour is a semantic decision and the prompt steers it. Keep it generic across the frame."
+
+[[pipelines.params]]
+name = "strength"
+label = "LoRA strength"
+type = "f32"
+default = 1.0
+min = 0.0
+max = 1.5
+node = "lora"
+field = "strength_model"
+hidden = true
+help = "1.0 is the trained value and behaves like a switch: at 0.7 the restoration turns off, 1.4 over-tints."
+
+[[pipelines.params]]
+name = "seed"
+label = "Seed"
+type = "seed"
+default = 42
+node = "fusion"
+field = "seed"
+
+[[pipelines]]
+name = "sdr_files"
+label = "SDR (sRGB), EXR files"
+description = "Upload sRGB values in half-float EXR frames and download 16-bit PNG frames."
+workflow = "workflow_sdr_files.json"
+
+[pipelines.server]
+comfyui = "0.42.5"
+packs = ["ComfyUI-LTXVideo 220e1d4 (https://github.com/Lightricks/ComfyUI-LTXVideo)"]
+nodes = ["CLIPLoader", "CLIPTextEncode", "EmptyLTXVLatentVideo", "ImageScale", "KSamplerSelect", "LTXAddVideoICLoRAGuide", "LTXICLoRALoaderModelOnly", "LTXVConditioning", "LTXVGetTilingSizes", "LTXVLoadEXRSequence", "LTXVTiledFusionSampler", "ManualSigmas", "SaveImageAdvanced", "UNETLoader", "VAEDecodeTiled", "VAELoader"]
+models = ["diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors", "loras/ltx-2.5-22b-ic-lora-restore-1.0.safetensors", "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors", "vae/ltx-2.5-video-vae-bf16.safetensors"]
+
+[pipelines.server.sources]
+"diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"
+"loras/ltx-2.5-22b-ic-lora-restore-1.0.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Restore/resolve/main/ltx-2.5-22b-ic-lora-restore-1.0.safetensors"
+"text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors"
+"vae/ltx-2.5-video-vae-bf16.safetensors" = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors"
+
+[pipelines.server.alternates]
+"vae/ltx-2.5-video-vae-bf16.safetensors" = ["vae/ltx-2.5-video-vae-conv-bf16.safetensors"]
+
+[[pipelines.inputs]]
+name = "A"
+node = "exr"
+field = "path"
+kind = "exr_sequence"
+encoding = "srgb"
+
+[[pipelines.outputs]]
+node = "save"
+kind = "png_sequence"
+encoding = "srgb"
+dir_field = "filename_prefix"
+
+[[pipelines.params]]
+name = "prompt"
+label = "Scene"
+type = "text"
+default = "natural colour, sharp photographic detail, crisp faces and clothing texture, natural grain, stable exposure, high resolution footage"
+node = "positive"
+field = "text"
+help = "The period, the place, the light, the materials, what people wear: colour is a semantic decision and the prompt steers it. Keep it generic across the frame."
+
+[[pipelines.params]]
+name = "strength"
+label = "LoRA strength"
+type = "f32"
+default = 1.0
+min = 0.0
+max = 1.5
+node = "lora"
+field = "strength_model"
+hidden = true
+help = "1.0 is the trained value and behaves like a switch: at 0.7 the restoration turns off, 1.4 over-tints."
+
+[[pipelines.params]]
+name = "seed"
+label = "Seed"
+type = "seed"
+default = 42
+node = "fusion"
+field = "seed"
